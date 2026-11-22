@@ -37,7 +37,10 @@ bool AFoodItem::RemovePortion()
 		}
 		else
 		{
-			Destroy();
+			SetActorHiddenInGame(true);
+			DetachFromActor(FDetachmentTransformRules::KeepWorldTransform);
+			SetActorEnableCollision(false);
+			
 			OnFinished.Broadcast();
 		}
 	}
