@@ -42,3 +42,21 @@ void USandboxAbilitySystemComponent::BroadcastExistingAbilities()
 		}
 	}
 }
+
+bool USandboxAbilitySystemComponent::CanActivateAbility(FGameplayAbilitySpecHandle SpecHandle) const
+{
+	FGameplayAbilitySpec* Spec = FindAbilitySpecFromHandle(SpecHandle);
+	if (!Spec || !Spec->Ability)
+	{
+		return false;
+	}
+
+	
+	return Spec->Ability->CanActivateAbility(SpecHandle, AbilityActorInfo.Get(), nullptr, nullptr, nullptr);
+}
+
+bool USandboxAbilitySystemComponent::IsAbilityActive(FGameplayAbilitySpecHandle SpecHandle) const
+{
+	const FGameplayAbilitySpec* Spec = FindAbilitySpecFromHandle(SpecHandle);
+	return Spec ? Spec->IsActive() : false;
+}

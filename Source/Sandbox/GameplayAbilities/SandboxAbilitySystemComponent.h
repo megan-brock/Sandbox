@@ -33,6 +33,12 @@ public:
 public:
 	UFUNCTION(BlueprintCallable, Category = "Abilities")
 	void BroadcastExistingAbilities();
+
+	UFUNCTION(BlueprintCallable, Category = "Abilities")
+	bool CanActivateAbility(FGameplayAbilitySpecHandle SpecHandle) const;
+	
+	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "Abilities")
+	bool IsAbilityActive(FGameplayAbilitySpecHandle SpecHandle) const;
 	
 protected:
 	virtual void OnGiveAbility(FGameplayAbilitySpec& AbilitySpec) override;
