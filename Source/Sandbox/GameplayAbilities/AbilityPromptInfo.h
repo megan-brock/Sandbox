@@ -23,6 +23,9 @@ public:
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadWrite)
 	TObjectPtr<UTexture2D> AbilityIcon = nullptr;
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
+	bool LeftSide;
 };
 
 UCLASS(BlueprintType)
