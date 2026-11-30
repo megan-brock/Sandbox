@@ -50,7 +50,6 @@ bool USandboxAbilitySystemComponent::CanActivateAbility(FGameplayAbilitySpecHand
 	{
 		return false;
 	}
-
 	
 	return Spec->Ability->CanActivateAbility(SpecHandle, AbilityActorInfo.Get(), nullptr, nullptr, nullptr);
 }

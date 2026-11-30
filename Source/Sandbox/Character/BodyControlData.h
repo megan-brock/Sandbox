@@ -1,6 +1,7 @@
 ﻿#pragma once
 
 #include "CoreMinimal.h"
+#include "GameplayTagContainer.h"
 #include "BodyControlData.generated.h"
 
 USTRUCT(BlueprintType)
@@ -45,4 +46,7 @@ public:
 	
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = BodyControl)
 	bool ShouldWatch = false;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = BodyControl)
+	FGameplayTag HandTag;
 };

@@ -41,6 +41,10 @@ public:
 	bool IsAbilityActive(FGameplayAbilitySpecHandle SpecHandle) const;
 	
 protected:
+	UFUNCTION(BlueprintCallable, Category = "Abilities")
+	TQueue<FGameplayAbilitySpecHandle> QueuedAbilities;
+	
+protected:
 	virtual void OnGiveAbility(FGameplayAbilitySpec& AbilitySpec) override;
 	virtual void OnRemoveAbility(FGameplayAbilitySpec& AbilitySpec) override;
 };

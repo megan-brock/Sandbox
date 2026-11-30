@@ -35,6 +35,9 @@ public:
 	UFUNCTION(BlueprintCallable, Category = CharacterControl)
 	void Stand();
 	
+	UFUNCTION(BlueprintCallable, Category = CharacterControl)
+	UBodyControl* GetBodyControlFromTag(FGameplayTag Tag);
+	
 	virtual void BeginPlay() override;
 	
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
