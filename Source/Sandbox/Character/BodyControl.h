@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "BodyControlData.h"
+#include "GameplayTagContainer.h"
 #include "UObject/Object.h"
 #include "BodyControl.generated.h"
 
@@ -64,7 +65,7 @@ public:
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = BodyControl)
 	float LocationReachedTolerance = 0.1f;
-
+	
 	UPROPERTY()
 	TObjectPtr<USkeletalMeshComponent> Mesh;
 	

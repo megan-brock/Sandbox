@@ -7,9 +7,11 @@ UCharacterControlComponent::UCharacterControlComponent()
 	
 	LeftHandControl = CreateDefaultSubobject<UBodyControl>(TEXT("LeftHandControl"));
 	LeftHandControl->Data.BoneName = FName("hand_l");
+	LeftHandControl->Data.HandTag = FGameplayTag::RequestGameplayTag(FName("BodyControl.Hand.Left"));
 	
 	RightHandControl = CreateDefaultSubobject<UBodyControl>(TEXT("RightHandControl"));
 	RightHandControl->Data.BoneName = FName("hand_r");
+	RightHandControl->Data.HandTag = FGameplayTag::RequestGameplayTag(FName("BodyControl.Hand.Right"));
 }
 
 void UCharacterControlComponent::BeginPlay()
@@ -52,4 +54,9 @@ void UCharacterControlComponent::Stand()
 	
 	RightHandControl->Data.RestLocation = FVector::ZeroVector;
 	RightHandControl->Data.RestRotation = FRotator::ZeroRotator;
+}
+
+UBodyControl* UCharacterControlComponent::GetBodyControlFromTag(FGameplayTag Tag)
+{
+	return Tag == LeftHandControl->Data.HandTag ? LeftHandControl : RightHandControl;
 }
