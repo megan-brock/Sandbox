@@ -4,6 +4,7 @@
 
 class UAbilityPromptInfoDataAsset;
 struct FAbilityPromptInfo;
+struct FGameplayEventData;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(
 	FOnAbilityGranted, 
@@ -13,6 +14,42 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(
 	FOnAbilityRevoked, 
 	FGameplayAbilitySpecHandle, AbilitySpecHandle);
+
+DECLARE_DYNAMIC_DELEGATE_TwoParams(
+	FOnQueuedAbilityFinished,
+	FGameplayAbilitySpecHandle, AbilitySpecHandle,
+	FGameplayEventData, EventData);
+
+DECLARE_DYNAMIC_DELEGATE_TwoParams(
+	FOnQueuedAbilityCancelled,
+	FGameplayAbilitySpecHandle, AbilitySpecHandle,
+	FGameplayEventData, EventData);
+
+USTRUCT(BlueprintType)
+struct FQueuedAbility
+{
+	GENERATED_BODY()
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Abilities")
+	FGameplayEventData AbilityEventData;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Abilities")
+	float BasePriority = 1.0f;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Abilities")
+	float AgingRate = 0.1f;
+	
+	UPROPERTY(BlueprintReadOnly, Category="Abilities")
+	float TimeAdded = 0.0f;
+	
+	FOnQueuedAbilityFinished OnFinished;
+	FOnQueuedAbilityCancelled OnCancelled;
+
+	float GetEffectivePriority(float CurrentTime) const
+	{
+		return BasePriority * ((CurrentTime - TimeAdded) * AgingRate);
+	}
+};
 
 UCLASS()
 class USandboxAbilitySystemComponent : public UAbilitySystemComponent
@@ -30,6 +67,9 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Abilities")
 	TObjectPtr<UAbilityPromptInfoDataAsset> AbilityPromptInfoDataAsset;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Abilities")
+	FGameplayTag QueueExecutingTag;
+	
 public:
 	UFUNCTION(BlueprintCallable, Category = "Abilities")
 	void BroadcastExistingAbilities();
@@ -40,11 +80,27 @@ public:
 	UFUNCTION(BlueprintCallable, BlueprintPure, Category = "Abilities")
 	bool IsAbilityActive(FGameplayAbilitySpecHandle SpecHandle) const;
 	
-protected:
 	UFUNCTION(BlueprintCallable, Category = "Abilities")
-	TQueue<FGameplayAbilitySpecHandle> QueuedAbilities;
+	void QueueAbility(FQueuedAbility Ability, FOnQueuedAbilityFinished OnFinished, FOnQueuedAbilityCancelled OnCancelled);
 	
 protected:
 	virtual void OnGiveAbility(FGameplayAbilitySpec& AbilitySpec) override;
 	virtual void OnRemoveAbility(FGameplayAbilitySpec& AbilitySpec) override;
+	
+	virtual void NotifyAbilityActivated(const FGameplayAbilitySpecHandle Handle, UGameplayAbility* Ability) override;
+	virtual void NotifyAbilityEnded(FGameplayAbilitySpecHandle Handle, UGameplayAbility* Ability, bool bWasCancelled) override;
+	
+private:
+	UPROPERTY()
+	TArray<FQueuedAbility> AbilityQueue;
+
+	FGameplayAbilitySpecHandle ActiveAbilityHandle;
+	
+	bool IsWaitingForActivation = false;
+	bool IsExecutingQueue = false;
+	
+private:
+	void SortQueue();
+	void TryExecuteNextAbility();
+	void SetIsExecuting(bool IsExecuting);
 };
