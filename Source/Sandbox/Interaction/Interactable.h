@@ -39,5 +39,5 @@ public:
 	FGameplayTag GetRequiredHeldItemTag() const;
 	
 	UFUNCTION(BlueprintCallable, BlueprintNativeEvent, Category="Interactable")
-	UAnimMontage* GetMontage(bool UseLeftHand) const;
+	UAnimMontage* GetInteractMontage(bool UseLeftHand) const;
 };

@@ -56,7 +56,7 @@ class USandboxAbilitySystemComponent : public UAbilitySystemComponent
 {
 public:
 	GENERATED_BODY()
-	
+
 public:
 	UPROPERTY(BlueprintAssignable, Category = "Abilities")
 	FOnAbilityGranted OnAbilityGranted;
