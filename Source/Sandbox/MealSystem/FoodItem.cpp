@@ -7,6 +7,7 @@ void AFoodItem::BeginPlay()
 	Super::BeginPlay();
 	
 	PlacementTransform = GetActorTransform();
+	BitesRemaining = BitesToFinish;
 }
 
 bool AFoodItem::HasRemaining()

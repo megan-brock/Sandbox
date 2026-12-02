@@ -77,7 +77,10 @@ public: // IPlaceable
 	virtual FTransform GetPlacementTransform_Implementation() const override;
 	
 protected:
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = FoodItem)
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = FoodItem)
+	int BitesToFinish = 1;
+	
+	UPROPERTY(BlueprintReadOnly, Category = FoodItem)
 	int BitesRemaining = 1;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = FoodItem)
