@@ -11,9 +11,9 @@ void USandboxAbilitySystemComponent::OnGiveAbility(FGameplayAbilitySpec& Ability
 		FGameplayTag AbilityTag = AbilitySpec.Ability->GetAssetTags().First();
 		FAbilityPromptInfo PromptInfo = AbilityPromptInfoDataAsset->GetAbilityPromptInfoByTag(AbilityTag);
 		
-		if (const USandboxAbility* SandboxAbility = Cast<USandboxAbility>(AbilitySpec.Ability))
+		if (USandboxAbility* SandboxAbility = Cast<USandboxAbility>(AbilitySpec.Ability))
 		{
-			PromptInfo = SandboxAbility->CustomizeAbilityPromptInfo(PromptInfo, AbilitySpec);
+			PromptInfo = SandboxAbility->CustomizeAbilityPromptInfo(PromptInfo, AbilitySpec, AbilitySpec.SourceObject.Get());
 		}
 		
 		OnAbilityGranted.Broadcast(PromptInfo, AbilitySpec.Handle);
@@ -89,6 +89,12 @@ void USandboxAbilitySystemComponent::BroadcastExistingAbilities()
 		{
 			FGameplayTag AbilityTag = AbilitySpec.Ability->GetAssetTags().First();
 			FAbilityPromptInfo PromptInfo = AbilityPromptInfoDataAsset->GetAbilityPromptInfoByTag(AbilityTag);
+			
+			if (USandboxAbility* SandboxAbility = Cast<USandboxAbility>(AbilitySpec.Ability))
+			{
+				PromptInfo = SandboxAbility->CustomizeAbilityPromptInfo(PromptInfo, AbilitySpec, AbilitySpec.SourceObject.Get());
+			}
+			
 			OnAbilityGranted.Broadcast(PromptInfo, AbilitySpec.Handle);
 		}
 	}
@@ -111,7 +117,11 @@ bool USandboxAbilitySystemComponent::IsAbilityActive(FGameplayAbilitySpecHandle 
 	return Spec ? Spec->IsActive() : false;
 }
 
-void USandboxAbilitySystemComponent::QueueAbility(FQueuedAbility Ability, FOnQueuedAbilityFinished OnFinished, FOnQueuedAbilityCancelled OnCancelled)
+void USandboxAbilitySystemComponent::QueueAbility(
+	FQueuedAbility Ability, 
+	FOnQueuedAbilityStarted OnStarted,
+	FOnQueuedAbilityFinished OnFinished, 
+	FOnQueuedAbilityCancelled OnCancelled)
 {
 	if (!Ability.AbilityEventData.EventTag.IsValid())
 	{
@@ -119,6 +129,7 @@ void USandboxAbilitySystemComponent::QueueAbility(FQueuedAbility Ability, FOnQue
 		return;
 	}
 	
+	Ability.OnStarted = OnStarted;
 	Ability.OnFinished = OnFinished;
 	Ability.OnCancelled = OnCancelled;
 	
@@ -129,6 +140,18 @@ void USandboxAbilitySystemComponent::QueueAbility(FQueuedAbility Ability, FOnQue
 	{
 		TryExecuteNextAbility();
 	}
+}
+
+FGameplayAbilitySpecHandle USandboxAbilitySystemComponent::GrantAbilityWithTarget(
+	TSubclassOf<UGameplayAbility> AbilityClass, UObject* Target, int32 AbilityLevel, int32 InputID)
+{
+	FGameplayAbilitySpec AbilitySpec(
+		AbilityClass,
+		AbilityLevel,
+		InputID,
+		Target);
+
+	return GiveAbility(AbilitySpec);
 }
 
 void USandboxAbilitySystemComponent::SortQueue()
@@ -169,6 +192,10 @@ void USandboxAbilitySystemComponent::TryExecuteNextAbility()
 		
 		SetIsExecuting(false);
 		TryExecuteNextAbility();
+	}
+	else
+	{
+		Ability.OnStarted.ExecuteIfBound(ActiveAbilityHandle, Ability.AbilityEventData);
 	}
 }
 

@@ -21,19 +21,25 @@ public:
 	void Interact(AActor* Interactor, UBodyControl* InteractingHand);
 
 	UFUNCTION(BlueprintCallable, BlueprintNativeEvent, Category="Interactable")
+	void InteractAlt(AActor* Interactor, UBodyControl* InteractingHand);
+	
+	UFUNCTION(BlueprintCallable, BlueprintNativeEvent, Category="Interactable")
 	FText GetPromptText() const;
+	
+	UFUNCTION(BlueprintCallable, BlueprintNativeEvent, Category="Interactable")
+	FText GetAltPromptText() const;
 
 	UFUNCTION(BlueprintCallable, BlueprintNativeEvent, Category="Interactable")
 	bool IsInteractable() const;
-	
-	UFUNCTION(BlueprintCallable, BlueprintNativeEvent, Category="Interactable")
-	bool ShouldReachTowards() const;
 	
 	UFUNCTION(BlueprintCallable, BlueprintNativeEvent, Category="Interactable")
 	AActor* GetRequiredHeldItemInstance() const;
 	
 	UFUNCTION(BlueprintCallable, BlueprintNativeEvent, Category="Interactable")
 	FGameplayTag GetInteractAbilityTriggerTag() const;
+	
+	UFUNCTION(BlueprintCallable, BlueprintNativeEvent, Category="Interactable")
+	FGameplayTag GetInteractAlternateAbilityTriggerTag() const;
 	
 	UFUNCTION(BlueprintCallable, BlueprintNativeEvent, Category="Interactable")
 	FGameplayTag GetRequiredHeldItemTag() const;

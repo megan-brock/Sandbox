@@ -16,6 +16,11 @@ DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(
 	FGameplayAbilitySpecHandle, AbilitySpecHandle);
 
 DECLARE_DYNAMIC_DELEGATE_TwoParams(
+	FOnQueuedAbilityStarted,
+	FGameplayAbilitySpecHandle, AbilitySpecHandle,
+	FGameplayEventData, EventData);
+
+DECLARE_DYNAMIC_DELEGATE_TwoParams(
 	FOnQueuedAbilityFinished,
 	FGameplayAbilitySpecHandle, AbilitySpecHandle,
 	FGameplayEventData, EventData);
@@ -42,6 +47,7 @@ struct FQueuedAbility
 	UPROPERTY(BlueprintReadOnly, Category="Abilities")
 	float TimeAdded = 0.0f;
 	
+	FOnQueuedAbilityStarted OnStarted;
 	FOnQueuedAbilityFinished OnFinished;
 	FOnQueuedAbilityCancelled OnCancelled;
 
@@ -81,7 +87,18 @@ public:
 	bool IsAbilityActive(FGameplayAbilitySpecHandle SpecHandle) const;
 	
 	UFUNCTION(BlueprintCallable, Category = "Abilities")
-	void QueueAbility(FQueuedAbility Ability, FOnQueuedAbilityFinished OnFinished, FOnQueuedAbilityCancelled OnCancelled);
+	void QueueAbility(
+		FQueuedAbility Ability, 
+		FOnQueuedAbilityStarted OnStarted, 
+		FOnQueuedAbilityFinished OnFinished, 
+		FOnQueuedAbilityCancelled OnCancelled);
+	
+	UFUNCTION(BlueprintCallable, Category = "Abilities")
+	FGameplayAbilitySpecHandle GrantAbilityWithTarget(
+		TSubclassOf<UGameplayAbility> AbilityClass,
+		UObject* Target,
+		int32 AbilityLevel = 1,
+		int32 InputID = -1);
 	
 protected:
 	virtual void OnGiveAbility(FGameplayAbilitySpec& AbilitySpec) override;

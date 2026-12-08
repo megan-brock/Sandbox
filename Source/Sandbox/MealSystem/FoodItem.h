@@ -51,24 +51,15 @@ public:
 	UPROPERTY(BlueprintReadWrite, Category = FoodItem)
 	FTransform OriginalInteractTransform;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = FoodItem)
-	FGameplayTag InteractAbilityTriggerTag;
-	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = FoodItem)
-	FGameplayTag HoldAbilityTriggerTag;
-
 public: // IInteractable
 	virtual bool IsInteractable_Implementation() const override { return Interactable; };
-	virtual bool ShouldReachTowards_Implementation() const override { return true; };
 	virtual FGameplayTag GetRequiredHeldItemTag_Implementation() const override;
-	virtual FGameplayTag GetInteractAbilityTriggerTag_Implementation() const override { return InteractAbilityTriggerTag; };
 	
 public: // IHoldable
 	virtual void Hold_Implementation(AActor* Holder, FGameplayTag HoldingHandTag) override { IsHeld = true; };
 	virtual void Drop_Implementation(AActor* Holder, FGameplayTag HoldingHandTag) override { IsHeld = false; };
 	virtual bool IsHeld_Implementation() const override { return IsHeld; };
 	virtual bool ShouldEnableCollisionWhileHeld_Implementation() const override { return false; };
-	virtual FGameplayTag GetHoldAbilityTriggerTag_Implementation() const override { return HoldAbilityTriggerTag; };
 	virtual FGameplayTag GetHoldableItemTag_Implementation() const override { return FGameplayTag::RequestGameplayTag(FName("State.Holding.Food")); };
 	
 public: // IPlaceable
