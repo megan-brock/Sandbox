@@ -5,6 +5,7 @@
 #include "EnhancedInputSubsystems.h"
 #include "InputActionValue.h"
 #include "Engine/LocalPlayer.h"
+#include "GameFramework/CharacterMovementComponent.h"
 
 void ASandboxPlayerCharacter::NotifyControllerChanged()
 {
@@ -25,6 +26,12 @@ void ASandboxPlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerI
 	}
 }
 
+ASandboxPlayerCharacter::ASandboxPlayerCharacter()
+{
+	bUseControllerRotationYaw = true;
+	GetCharacterMovement()->bOrientRotationToMovement = false;
+}
+
 void ASandboxPlayerCharacter::BeginPlay()
 {
 	Super::BeginPlay();
@@ -32,24 +39,41 @@ void ASandboxPlayerCharacter::BeginPlay()
 
 void ASandboxPlayerCharacter::Move(const FInputActionValue& Value)
 {
-	FVector2D MovementVector = Value.Get<FVector2D>();
-
-	if (Controller && CharacterControlComponent)
+	const FVector2D MovementVector = Value.Get<FVector2D>();
+	
+	if (Controller && CharacterControlComponent && MovementVector.SquaredLength() > 0.1f)
 	{
+		// 1. Smoothly align body yaw with head yaw when moving
+		auto HeadRotation = CharacterControlComponent->HeadRotationTarget;
+		if (!FMath::IsNearlyZero(HeadRotation.Yaw, 0.1f))
+		{
+			const float DeltaTime = GetWorld()->GetDeltaSeconds();
+			const float NewHeadYaw = FMath::FInterpTo(HeadRotation.Yaw, 0.0f, DeltaTime, 8.0f);
+			const float YawStep = HeadRotation.Yaw - NewHeadYaw;
+	
+			FRotator NewControlRot = Controller->GetControlRotation();
+			NewControlRot.Yaw = FRotator::NormalizeAxis(NewControlRot.Yaw + YawStep);
+			Controller->SetControlRotation(NewControlRot);
+	
+			HeadRotation.Yaw = NewHeadYaw;
+			
+			CharacterControlComponent->HeadRotationTarget = HeadRotation;
+		}
+	
+		// 2. Move relative to the updated facing direction
 		AddMovementInput(GetActorForwardVector(), MovementVector.Y);
 		AddMovementInput(GetActorRightVector(), MovementVector.X);
-		AddControllerYawInput(CharacterControlComponent->HeadRotationTarget.Yaw / 90.0f);
 	}
 }
 
 void ASandboxPlayerCharacter::Turn(const FInputActionValue& Value)
 {
-	float RotationVector = Value.Get<float>();
-	
-	if (Controller)
-	{
-		AddControllerYawInput(RotationVector);
-	}
+	// float RotationVector = Value.Get<float>();
+	//
+	// if (Controller)
+	// {
+	// 	AddControllerYawInput(RotationVector);
+	// }
 }
 
 void ASandboxPlayerCharacter::Look(const FInputActionValue& Value)
