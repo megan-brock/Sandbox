@@ -23,6 +23,8 @@ This project is built with:
 - Gameplay Abilities for meal interactions (eating food, calling waiter)
 - Three food types (drinks, handhelds, and mains) with different behavior and animations
 
+https://github.com/user-attachments/assets/2937cb7a-d1b9-4e2c-aab5-cafd94eff634
+
 ### Interaction System
 
 - The player can directly move either hand to interact with food on the table, or to point to items on the menu to order them
