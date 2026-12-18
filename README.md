@@ -20,7 +20,7 @@ This project is built with:
 ### Meal System
 
 - Actor components for food serving and meal participation
-- Gameplay Abilities for meal interactions (eating food, calling waiter)
+- Gameplay Abilities for meal interactions (ordering, serving, eating)
 - Three food types (drinks, handhelds, and mains) with different behavior and animations
 
 https://github.com/user-attachments/assets/2937cb7a-d1b9-4e2c-aab5-cafd94eff634
