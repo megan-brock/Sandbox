@@ -2,16 +2,12 @@
 #include "CustomerMealComponent.h"
 #include "MealParticipant.h"
 
-AFoodItem::AFoodItem()
-{
-	InteractableItemComponent = CreateDefaultSubobject<UInteractableItemComponent>(TEXT("InteractableItemComponent"));
-}
-
 void AFoodItem::BeginPlay()
 {
 	Super::BeginPlay();
 	
-	OriginalTransform = GetActorTransform();
+	PlacementTransform = GetActorTransform();
+	BitesRemaining = BitesToFinish;
 }
 
 bool AFoodItem::HasRemaining()
@@ -54,12 +50,6 @@ void AFoodItem::TakeBite(UCustomerMealComponent* Customer)
 	OnBite.Broadcast(Customer);
 }
 
-void AFoodItem::PlaceOnTable(FTransform TargetTransform)
-{
-	InteractableItemComponent->OriginalTransform = TargetTransform;
-	InteractableItemComponent->Drop();
-}
-
 bool AFoodItem::TryCollect()
 {
 	if (!NeedsCollectionAfterFinishing || !ReadyForCollection)
@@ -72,4 +62,35 @@ bool AFoodItem::TryCollect()
 	OnFinished.Broadcast();
 	
 	return true;
+}
+
+FGameplayTag AFoodItem::GetRequiredHeldItemTag_Implementation() const
+{
+	switch (FoodType)
+	{
+		case EFoodType::Drink:
+		case EFoodType::Hand:
+			return FGameplayTag::EmptyTag;
+		case EFoodType::Spoon:
+			return FGameplayTag::RequestGameplayTag(FName("State.Holding.Spoon"));
+		case EFoodType::Fork:
+			return FGameplayTag::RequestGameplayTag(FName("State.Holding.Fork"));		
+	}
+	return IInteractable::GetRequiredHeldItemTag_Implementation();
+}
+
+void AFoodItem::Place_Implementation(AActor* PlacingActor, UBodyControl* PlacingHand, FTransform Transform)
+{
+	PlacementTransform = Transform;
+	SetActorTransform(Transform);
+}
+
+void AFoodItem::SetPlacementTransform_Implementation(FTransform Transform)
+{
+	PlacementTransform = Transform;
+}
+
+FTransform AFoodItem::GetPlacementTransform_Implementation() const
+{
+	return PlacementTransform;
 }

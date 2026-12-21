@@ -36,6 +36,8 @@ public:
 	UInputAction* LookAction;
 	
 public:
+	ASandboxPlayerCharacter();
+	
 	// AActor interface
 	virtual void BeginPlay() override;
 	// End of AActor interface
