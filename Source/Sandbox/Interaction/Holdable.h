@@ -34,5 +34,8 @@ public:
 	FGameplayTag GetHoldAbilityTriggerTag() const;
 	
 	UFUNCTION(BlueprintCallable, BlueprintNativeEvent, Category="Holdable")
+	UAnimSequence* GetHoldSequence(bool UseLeftHand) const;
+	
+	UFUNCTION(BlueprintCallable, BlueprintNativeEvent, Category="Holdable")
 	bool ShouldEnableCollisionWhileHeld() const;
 };
